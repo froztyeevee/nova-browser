@@ -1,0 +1,15 @@
+[package]
+name = "nova-core"
+description = "Shared types, errors and paths for Nova Browser"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "MPL-2.0"
+
+[dependencies]
+thiserror = "2"
+# Gecko vendors dirs 4.0.0; nova-core only uses dirs::config_dir.
+dirs = "4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+url = "2"

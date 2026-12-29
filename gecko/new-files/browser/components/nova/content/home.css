@@ -1,0 +1,1853 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* Nova Home uses the Nova design system rather than Gecko chrome tokens. */
+/* stylelint-disable stylelint-plugin-mozilla/use-design-tokens */
+
+:root {
+  color-scheme: dark;
+  --bg: #06060e;
+  --text: #f4f1ff;
+  --muted: #aaa4c8;
+  --dim: #77718f;
+  --violet: #a35cff;
+  --cyan: #58e7ff;
+  --line: rgba(165, 145, 255, 0.16);
+  --panel: rgba(17, 15, 37, 0.62);
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+}
+body {
+  min-height: 100vh;
+  display: grid;
+  /* Nova Home reads top-down: the branding group sits just below the
+     toolbar, with the search and the widgets following it. Never center it
+     vertically; on short windows the top of the page must stay reachable. */
+  place-items: start center;
+  overflow-x: hidden;
+  color: var(--text);
+  font-family: "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, sans-serif;
+  background:
+    radial-gradient(900px 500px at 50% -10%, rgba(120, 60, 230, 0.28), transparent 70%),
+    radial-gradient(700px 420px at 85% 30%, rgba(50, 200, 230, 0.1), transparent 70%), var(--bg);
+}
+.aurora {
+  position: fixed;
+  inset: -20%;
+  pointer-events: none;
+  background:
+    radial-gradient(400px 200px at 20% 70%, rgba(163, 92, 255, 0.1), transparent 70%),
+    radial-gradient(420px 220px at 80% 60%, rgba(88, 231, 255, 0.07), transparent 70%);
+  filter: blur(20px);
+  animation: drift 18s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  to {
+    transform: translate3d(2%, -2%, 0) scale(1.05);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aurora {
+    animation: none;
+  }
+}
+/* Nova Focus pauses the animated wallpaper without removing it. */
+html.focus-pause-wallpaper .aurora {
+  animation: none;
+}
+
+.home {
+  position: relative;
+  /* Wide enough for the 600 px statistics card while the search stays
+     capped at its original 720 px. */
+  width: min(960px, calc(100% - 40px));
+  padding: 44px 0 30px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: calc(22px * var(--compact-spacing, 100) / 100);
+}
+.home > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.home > [data-widget]:not(.hero):not(.foot) {
+  position: relative;
+}
+[hidden] {
+  display: none !important;
+}
+:root {
+  --theme-font: "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, sans-serif;
+  --theme-font-scale: 100%;
+  --compact-toolbar-height: 44px;
+  --compact-tab-height: 36px;
+  --compact-spacing: 100%;
+}
+body {
+  font-family: var(--theme-font);
+}
+html {
+  font-size: calc(16px * var(--theme-font-scale) / 100);
+}
+/* Opt-in entrance fade (Settings → Appearance → Tabs). boot.js adds the class
+   and the duration from the fragment before the stylesheet loads, so the
+   first paint is already correct. It never delays input: the page is fully
+   interactive while it runs. */
+@keyframes home-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+html.home-fade .home {
+  animation: home-fade-in var(--home-fade-duration, 120ms) ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.home-fade .home {
+    animation: none;
+  }
+}
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  justify-content: center;
+}
+.mark {
+  display: block;
+  flex: 0 0 auto;
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 22px rgba(163, 92, 255, 0.38));
+}
+.hero-text h1 {
+  margin: 0;
+  font-size: 28px;
+  letter-spacing: 0.5px;
+  font-weight: 680;
+}
+.hero-text p {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.clock-widget {
+  text-align: center;
+  padding: 2px 0;
+}
+.clock {
+  font-size: clamp(42px, 9vw, 64px);
+  line-height: 1;
+  font-weight: 250;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(100deg, #fff, #cfc2ff 45%, #8ff3ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.date {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.search {
+  display: flex;
+  width: min(720px, 100%);
+  justify-self: center;
+  align-items: center;
+  gap: 10px;
+  height: 50px;
+  padding: 0 8px 0 16px;
+  border-radius: 15px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow:
+    0 10px 40px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(14px);
+}
+.search:focus-within {
+  border-color: rgba(88, 231, 255, 0.55);
+  box-shadow:
+    0 0 0 4px rgba(88, 231, 255, 0.1),
+    0 10px 40px rgba(0, 0, 0, 0.35);
+}
+.search-icon {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  color: var(--muted);
+}
+.search-icon svg {
+  width: 17px;
+  height: 17px;
+}
+#search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+#search-input::placeholder {
+  color: var(--dim);
+}
+.search-go {
+  height: 34px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 10px;
+  color: #080812;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  background: linear-gradient(135deg, var(--cyan), var(--violet));
+}
+.search-go:hover {
+  filter: brightness(1.08);
+}
+
+.links-widget {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.links-widget h2 {
+  margin: 0;
+  padding-left: 3px;
+  color: var(--dim);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+}
+.links {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 9px;
+}
+.link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 10px;
+  border-radius: 11px;
+  color: var(--text);
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--line);
+  transition:
+    background 120ms ease,
+    border-color 120ms ease,
+    transform 120ms ease;
+}
+.link:hover {
+  background: rgba(163, 92, 255, 0.1);
+  border-color: rgba(163, 92, 255, 0.35);
+  transform: translateY(-1px);
+}
+.link:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+.link .initial {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #080812;
+  background: linear-gradient(135deg, var(--cyan), var(--violet));
+}
+.link .link-text {
+  min-width: 0;
+}
+.link .link-title {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+}
+.link .link-host {
+  display: block;
+  margin-top: 1px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--dim);
+  font-size: 9px;
+}
+.recent .link {
+  background: transparent;
+}
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 8px;
+  color: var(--dim);
+  font-size: 10px;
+  border-top: 1px solid rgba(165, 145, 255, 0.08);
+}
+.foot strong {
+  color: var(--muted);
+  font-weight: 600;
+}
+.engine {
+  color: var(--muted);
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ---- Light theme --------------------------------------------------------
+   The New Tab page follows the browser theme (or the system preference when
+   the theme is "system"). The statistics card uses the same tokens. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f5f3ff;
+  --text: #171331;
+  --muted: #565071;
+  --dim: #7a7494;
+  --line: rgba(70, 50, 140, 0.18);
+  --panel: rgba(255, 255, 255, 0.7);
+}
+:root[data-theme="light"] body {
+  background:
+    radial-gradient(900px 500px at 50% -10%, rgba(120, 60, 230, 0.16), transparent 70%),
+    radial-gradient(700px 420px at 85% 30%, rgba(50, 200, 230, 0.12), transparent 70%), var(--bg);
+}
+:root[data-theme="light"] .clock {
+  background: linear-gradient(100deg, #1c1440, #5a3ca8 45%, #0b7f92);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+body.custom-bg {
+  background: var(--custom-bg) center / cover no-repeat fixed !important;
+}
+body.custom-bg .aurora {
+  opacity: 0.35;
+}
+
+/* ---- Nova theme layer ----------------------------------------------------
+   Resolved from nova.theme.* by nova-theme-core.mjs. Private windows never
+   match: their red edition is defined last and stays authoritative. */
+:root[data-nova-theme-applied]:not([data-private="true"]) {
+  --accent: var(--nova-accent, #7955f5);
+  --violet: var(--nova-accent, #a35cff);
+  --cyan: var(--nova-accent-alt, #58e7ff);
+  --bg: var(--nova-bg, #090d1b);
+  --text: var(--nova-text, #f4f1ff);
+  --muted: var(--nova-muted, #aaa4c8);
+  --dim: color-mix(in srgb, var(--nova-muted, #aaa4c8) 78%, var(--nova-bg, #090d1b));
+  --line: var(--nova-border, rgba(165, 145, 255, 0.16));
+  --panel: color-mix(in srgb, var(--nova-panel, #17152b) 72%, transparent);
+}
+:root[data-nova-theme-applied][data-nova-theme="light"]:not([data-private="true"]) {
+  color-scheme: light;
+}
+:root[data-nova-theme-applied][data-nova-theme="dark"]:not([data-private="true"]) {
+  color-scheme: dark;
+}
+:root[data-nova-theme-applied]:not([data-private="true"]) body {
+  background: var(--nova-gradient), var(--bg);
+}
+:root[data-nova-theme-applied]:not([data-private="true"]) .search:focus-within {
+  border-color: var(--nova-focus, var(--accent));
+  box-shadow:
+    0 0 0 4px var(--nova-accent-soft, rgba(88, 231, 255, 0.1)),
+    0 10px 40px rgba(0, 0, 0, 0.35);
+}
+:root[data-nova-theme-applied]:not([data-private="true"]) :focus-visible {
+  outline-color: var(--nova-focus, var(--accent));
+}
+:root[data-nova-theme-applied]:not([data-private="true"]) .search-go {
+  background: linear-gradient(135deg, var(--nova-accent-alt, var(--cyan)), var(--nova-accent, var(--violet)));
+  color: var(--nova-accent-contrast, #080812);
+}
+
+/* ---- Statistics widget -------------------------------------------------- */
+.stats-widget {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  width: min(600px, 100%);
+  justify-self: start;
+  /* Anchor to the viewport's lower-left rather than the centered reading
+     column. Zero on narrow screens (the negative term is clamped by the
+     smaller min() value there). */
+  margin-left: calc((min(960px, 100vw - 40px) - 100vw) / 2 + 20px);
+}
+
+/* Default Nova Home arrangement: the branding/clock stay at the top, the
+   search sits low in the content area, and the statistics card is anchored
+   bottom-left. A user-customized layout keeps its own positions. */
+:root[data-search-stats="adjacent"] .search {
+  margin-top: clamp(64px, 28vh, 340px);
+}
+:root[data-search-stats="adjacent"] .stats-widget {
+  margin-top: clamp(24px, 25vh, 220px);
+}
+/* The import card occupies the gap above search, so give search less extra
+   top margin while it is visible; the card itself provides the spacing. */
+:root[data-import-onboarding="visible"] .search {
+  margin-top: clamp(12px, 5vh, 60px);
+}
+@media (max-height: 620px) {
+  :root[data-search-stats="adjacent"] .search {
+    margin-top: clamp(40px, 20vh, 140px);
+  }
+  :root[data-search-stats="adjacent"] .stats-widget {
+    margin-top: 14px;
+  }
+}
+@media (max-width: 619px) {
+  .home {
+    width: calc(100% - 24px);
+  }
+  :root[data-search-stats="adjacent"] .search {
+    margin-top: clamp(36px, 18vh, 130px);
+  }
+  :root[data-search-stats="adjacent"] .stats-widget {
+    margin-top: 14px;
+  }
+  .stats-widget {
+    margin-left: 0;
+  }
+}
+.stats-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 3px;
+}
+.stats-head h2 {
+  margin: 0;
+  color: var(--dim);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+}
+.stats-scope {
+  color: var(--dim);
+  font-size: 9px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+.stats-card {
+  display: grid;
+  /* The card is responsive to its own width (widget span and interface
+     scale), not the window: auto-fit drops to two or one column when a
+     stat tile would get too narrow for a formatted number. */
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 14px;
+  width: 100%;
+  padding: 16px 18px;
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  cursor: pointer;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: rgba(17, 15, 37, 0.55);
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(16px) saturate(1.25);
+  -webkit-backdrop-filter: blur(16px) saturate(1.25);
+  transition:
+    border-color 140ms ease,
+    transform 140ms ease,
+    background 140ms ease;
+}
+.stats-card:hover {
+  border-color: rgba(163, 92, 255, 0.42);
+  background: rgba(24, 20, 52, 0.6);
+  transform: translateY(-1px);
+}
+.stats-card:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+:root[data-theme="light"] .stats-card {
+  background: rgba(255, 255, 255, 0.66);
+  box-shadow:
+    0 12px 34px rgba(44, 26, 90, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+:root[data-theme="light"] .stats-card:hover {
+  background: rgba(255, 255, 255, 0.82);
+}
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  container-type: inline-size;
+}
+.stat-value {
+  /* Shrinks with the tile so a large formatted value never runs into the
+     next tile; the ellipsis is the last resort for absurd counts. */
+  font-size: clamp(18px, 15.5cqw, 34px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.5px;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: linear-gradient(100deg, var(--violet), var(--cyan));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.stat[data-metric="hidden"] .stat-value {
+  background: linear-gradient(100deg, var(--cyan), var(--violet));
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.stat-label {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.3;
+}
+.stat-note {
+  color: var(--dim);
+  font-size: 9px;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stats-empty {
+  grid-column: 1 / -1;
+  color: var(--dim);
+  font-size: 11px;
+}
+.stats-widget[data-layout="compact"] .stats-card {
+  padding: 10px 14px;
+  gap: 10px;
+}
+.stats-widget[data-layout="compact"] .stat-label,
+.stats-widget[data-layout="compact"] .stat-note {
+  display: none;
+}
+.stats-widget[data-layout="compact"] .stat-value {
+  font-size: clamp(16px, 13cqw, 24px);
+}
+@media (max-width: 520px) {
+  .stats-card {
+    gap: 10px;
+    padding: 14px;
+  }
+}
+
+/* ---- Statistics dashboard ---------------------------------------------- */
+.stats-dashboard {
+  /* Viewport units are physical CSS pixels while the page is zoomed by the
+     interface scale, so divide them back into the page's local units. */
+  width: min(680px, calc((100vw - 32px) / var(--ui-scale, 1)));
+  max-height: calc((100vh - 48px) / var(--ui-scale, 1));
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: transparent;
+  color: var(--text);
+  overflow: visible;
+}
+.stats-dashboard::backdrop {
+  background: rgba(4, 3, 12, 0.62);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.dash-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: calc((100vh - 48px) / var(--ui-scale, 1));
+  overflow: auto;
+  padding: 22px 24px 18px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: rgba(13, 11, 30, 0.94);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(22px);
+}
+:root[data-theme="light"] .dash-shell {
+  background: rgba(252, 251, 255, 0.96);
+  box-shadow: 0 30px 90px rgba(44, 26, 90, 0.25);
+}
+.dash-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+.dash-head h2 {
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: 0.2px;
+}
+.dash-sub {
+  margin: 3px 0 0;
+  color: var(--dim);
+  font-size: 10px;
+}
+.dash-close {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.dash-close:hover {
+  color: var(--text);
+  border-color: rgba(163, 92, 255, 0.4);
+}
+.dash-ranges {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.dash-ranges button {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.dash-ranges button[aria-selected="true"] {
+  color: #080812;
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--cyan), var(--violet));
+  font-weight: 700;
+}
+.dash-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 0 2px;
+}
+.dash-number {
+  font-size: clamp(40px, 8vw, 58px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(100deg, var(--violet), var(--cyan));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.dash-label {
+  color: var(--muted);
+  font-size: 11px;
+}
+.dash-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.dash-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+}
+.dash-cell-value {
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--cyan);
+}
+.dash-cell-label {
+  color: var(--dim);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+.dash-breakdown {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 18px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+.dash-split {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.dash-split strong {
+  color: var(--text);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.dash-split.muted strong {
+  color: var(--dim);
+}
+.dash-note {
+  flex-basis: 100%;
+  margin: 2px 0 0;
+  color: var(--dim);
+  font-size: 9px;
+  line-height: 1.4;
+}
+.dash-graph-wrap h3 {
+  margin: 0 0 8px;
+  color: var(--dim);
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+}
+.dash-graph {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 110px;
+  padding: 4px 2px 0;
+  border-bottom: 1px solid var(--line);
+}
+.dash-graph .bar {
+  flex: 1 1 0;
+  min-width: 2px;
+  max-width: 26px;
+  height: calc(var(--bar, 0) * 100%);
+  min-height: 2px;
+  border-radius: 3px 3px 1px 1px;
+  background: linear-gradient(180deg, var(--cyan), var(--violet));
+  opacity: 0.88;
+}
+.dash-graph-note {
+  margin-top: 6px;
+  color: var(--dim);
+  font-size: 9px;
+  min-height: 12px;
+}
+.dash-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(165, 145, 255, 0.1);
+}
+.dash-source {
+  color: var(--dim);
+  font-size: 9px;
+  line-height: 1.5;
+}
+.dash-actions {
+  display: flex;
+  gap: 8px;
+}
+.dash-reset {
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 110, 130, 0.35);
+  background: transparent;
+  color: #ff9aa7;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.dash-reset:hover {
+  background: rgba(255, 110, 130, 0.1);
+}
+.dash-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 110, 130, 0.35);
+  background: rgba(255, 110, 130, 0.06);
+}
+.dash-confirm p {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.dash-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.dash-btn {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.dash-btn.danger {
+  border-color: transparent;
+  background: linear-gradient(135deg, #ff6e82, #d84bff);
+  color: #12040a;
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stats-card {
+    transition: none;
+  }
+}
+@media (max-width: 520px) {
+  .dash-shell {
+    padding: 18px 16px 14px;
+  }
+  .dash-graph {
+    height: 84px;
+  }
+  .dash-strip {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .home {
+    width: calc(100% - 24px);
+    padding-top: 28px;
+    gap: 18px;
+  }
+  .links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .foot {
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+/* ---- Wallpaper layer ---------------------------------------------------- */
+.wallpaper {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  overflow: hidden;
+  background: #04040a;
+}
+.wallpaper-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wallpaper-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(900px 500px at 50% -10%, rgba(120, 60, 230, 0.22), transparent 70%), linear-gradient(180deg, rgba(6, 6, 14, 0.15), rgba(6, 6, 14, 0.55));
+}
+body.has-wallpaper {
+  background: transparent;
+}
+body.has-wallpaper .aurora {
+  opacity: 0.25;
+}
+.wallpaper-controls {
+  position: fixed;
+  right: 16px;
+  bottom: 14px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(10, 8, 22, 0.72);
+  backdrop-filter: blur(10px);
+  color: var(--muted);
+}
+.wallpaper-btn {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+.wallpaper-btn:hover {
+  border-color: rgba(163, 92, 255, 0.45);
+}
+.wallpaper-status {
+  font-size: 9px;
+  max-width: 260px;
+}
+
+/* ---- Widget tools and drop targets -------------------------------------- */
+.widget-tools {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  z-index: 3;
+  display: flex;
+  gap: 3px;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+[data-widget]:hover .widget-tools,
+[data-widget]:focus-within .widget-tools {
+  opacity: 1;
+}
+.widget-handle,
+.widget-hide,
+.widget-grip {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: rgba(10, 8, 22, 0.72);
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  cursor: grab;
+}
+.widget-handle:focus-visible,
+.widget-hide:focus-visible,
+.widget-grip:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 1px;
+}
+.widget-grip {
+  cursor: nwse-resize;
+}
+.widget-grip::after {
+  content: "◢";
+  font-size: 8px;
+}
+[data-widget].dragging {
+  opacity: 0.55;
+}
+[data-widget].drop-target {
+  outline: 2px dashed var(--cyan);
+  outline-offset: 3px;
+}
+[data-widget][data-widget-order] {
+  transition: order 120ms ease;
+}
+@media (max-width: 640px) {
+  .widget-tools {
+    opacity: 1;
+  }
+  .home {
+    grid-template-columns: 1fr;
+  }
+  .home > [data-widget] {
+    grid-column: 1 / -1 !important;
+  }
+}
+
+/* ---- Gaming / performance info widgets --------------------------------- */
+.info-widget {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.info-widget h2,
+.news-widget h2 {
+  margin: 0;
+  padding-left: 3px;
+  color: var(--dim);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+}
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+}
+.info-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.035);
+}
+.info-value {
+  font-size: 14px;
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.info-label {
+  color: var(--dim);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+.info-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--dim);
+  font-size: 9px;
+}
+
+/* ---- local quick notes --------------------------------------------------- */
+.notes-widget {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 9px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+}
+.notes-head,
+.notes-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.notes-head {
+  justify-content: space-between;
+}
+.notes-head h2 {
+  margin: 0;
+  color: var(--dim);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+.notes-search,
+.note-body {
+  min-width: 0;
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--text);
+  background: rgba(0, 0, 0, 0.18);
+  font: inherit;
+}
+.note-body {
+  min-height: 100px;
+  resize: vertical;
+  line-height: 1.5;
+}
+.notes-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 7px;
+}
+.note-card {
+  display: flex;
+  min-width: 0;
+  width: 100%;
+  flex-direction: column;
+  gap: 4px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.035);
+  text-align: left;
+  cursor: pointer;
+}
+.note-card[aria-pressed="true"] {
+  border-color: var(--cyan);
+  background: rgba(88, 231, 255, 0.08);
+}
+.note-card-title,
+.note-card-preview {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.note-card-title {
+  font-size: 12px;
+  font-weight: 650;
+}
+.note-card-preview,
+.notes-hint,
+.notes-empty {
+  margin: 0;
+  color: var(--dim);
+  font-size: 10px;
+}
+.notes-empty {
+  padding: 8px 2px;
+}
+.note-editor {
+  display: grid;
+  gap: 6px;
+  padding-top: 5px;
+}
+.note-editor > label {
+  color: var(--muted);
+  font-size: 10px;
+}
+.notes-actions {
+  margin-top: 4px;
+}
+#note-undo {
+  align-self: flex-start;
+}
+.notes-widget :is(button, input, textarea):focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+/* ---- Gaming news and release calendar ---------------------------------- */
+.news-widget {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.news-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.news-filters {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.news-chip {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 9px;
+  cursor: pointer;
+}
+.news-chip[aria-pressed="true"] {
+  color: #080812;
+  background: linear-gradient(135deg, var(--cyan), var(--violet));
+  border-color: transparent;
+  font-weight: 700;
+}
+.news-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.news-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+}
+.news-item-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.news-source {
+  color: var(--cyan);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.9px;
+}
+.news-date {
+  color: var(--dim);
+  font-size: 9px;
+}
+.news-title {
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.news-title:hover {
+  text-decoration: underline;
+}
+.news-actions {
+  display: flex;
+  gap: 6px;
+}
+.news-note {
+  margin: 0;
+  color: var(--dim);
+  font-size: 10px;
+  line-height: 1.5;
+}
+.news-saved {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.news-saved h3,
+.news-calendar h3 {
+  margin: 4px 0 2px;
+  color: var(--dim);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.news-saved-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10px;
+}
+.news-saved-row a {
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.news-calendar {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.news-reminders {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.news-attribution {
+  margin: 0;
+  color: var(--dim);
+  font-size: 9px;
+  line-height: 1.5;
+}
+.reminder-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  padding: 8px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+.reminder-form input,
+.reminder-form select {
+  min-width: 0;
+  flex: 1 1 120px;
+  padding: 5px 7px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 10px;
+}
+
+/* ---- Home customization dialog ----------------------------------------- */
+.home-customize {
+  width: min(620px, calc((100vw - 32px) / var(--ui-scale, 1)));
+  max-height: calc((100vh - 48px) / var(--ui-scale, 1));
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  color: var(--text);
+}
+.home-customize::backdrop {
+  background: rgba(4, 3, 12, 0.62);
+  backdrop-filter: blur(6px);
+}
+.customize-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: calc((100vh - 48px) / var(--ui-scale, 1));
+  overflow: auto;
+  padding: 20px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: rgba(13, 11, 30, 0.95);
+}
+:root[data-theme="light"] .customize-shell {
+  background: rgba(252, 251, 255, 0.97);
+}
+.customize-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.customize-head h2 {
+  margin: 0;
+  font-size: 17px;
+}
+.customize-note {
+  margin: 0;
+  color: var(--dim);
+  font-size: 10px;
+  line-height: 1.5;
+}
+.customize-widgets {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.customize-widget {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 7px 9px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+}
+.customize-widget-name {
+  flex: 1 1 130px;
+  font-size: 11px;
+}
+.customize-check {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.customize-check input {
+  width: 14px;
+  height: 14px;
+}
+.customize-height {
+  width: 64px;
+  padding: 3px 5px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 10px;
+}
+.dash-btn.small {
+  padding: 3px 8px;
+  font-size: 10px;
+}
+.customize-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.customize-section h3 {
+  margin: 0;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--dim);
+}
+.customize-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 10px;
+  color: var(--muted);
+}
+.customize-hint {
+  color: var(--dim);
+  font-size: 9px;
+}
+.customize-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.foot-btn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+.foot-btn:hover {
+  color: var(--text);
+  border-color: rgba(163, 92, 255, 0.45);
+}
+.foot {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* ---- Compact mode ------------------------------------------------------- */
+:root.compact .home {
+  gap: calc(14px * var(--compact-spacing) / 100);
+  padding-top: 24px;
+}
+:root.compact .hero {
+  gap: 9px;
+}
+:root.compact .hero .mark {
+  width: 40px;
+  height: 40px;
+}
+:root.compact .hero-text h1 {
+  font-size: 22px;
+}
+:root.compact .search {
+  height: 42px;
+  border-radius: 12px;
+}
+:root.compact .clock {
+  font-size: clamp(32px, 7vw, 48px);
+}
+:root.compact .stats-card {
+  padding: 11px 13px;
+}
+
+/* ---- Community theme collection -----------------------------------------
+   Selected in Settings → Appearance. Text and muted colors are derived by the
+   shell from the background (WCAG); this file only consumes them. Private
+   windows never get the community-theme class, and the private block below
+   comes last, so their red edition stays authoritative. The atmosphere reuses
+   the existing aurora layer, whose drift animation already honors
+   prefers-reduced-motion. */
+:root.community-theme {
+  color-scheme: dark;
+}
+:root.community-theme.theme-light {
+  color-scheme: light;
+}
+:root.community-theme body {
+  background: var(--bg);
+}
+:root.community-theme .aurora {
+  background: var(--theme-atmosphere, none);
+  opacity: 0.85;
+}
+:root.community-theme .clock {
+  background: linear-gradient(100deg, var(--text), color-mix(in srgb, var(--accent, #a35cff) 70%, var(--text)));
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+:root.community-theme .mark {
+  filter: drop-shadow(0 0 22px color-mix(in srgb, var(--accent, #a35cff) 45%, transparent));
+}
+:root.community-theme .search:focus-within {
+  border-color: var(--accent, #a35cff);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--accent, #a35cff) 18%, transparent),
+    0 10px 40px rgba(0, 0, 0, 0.35);
+}
+:root.community-theme .link:hover {
+  border-color: var(--accent, #a35cff);
+}
+:root.community-theme .search-go {
+  background: var(--accent, #a35cff);
+  color: var(--on-accent, #fff);
+}
+
+/* ---- Private browsing theme ---------------------------------------------
+   Near-black burgundy with red/coral accents, applied by boot.js before the
+   first paint. Only colors change; layout, spacing, typography and animations
+   are identical to the normal theme. Normal windows never match these
+   selectors. */
+:root[data-private="true"] {
+  color-scheme: dark;
+  --bg: #0c0608;
+  --text: #fff1f2;
+  --muted: #c9a5aa;
+  --dim: #98747a;
+  --violet: #f04b60;
+  --cyan: #ff9a89;
+  --line: rgba(240, 75, 96, 0.2);
+  --panel: color-mix(in srgb, #251016 72%, transparent);
+  --private-deep: #b91c35;
+  --private-logo-filter: grayscale(1) sepia(1) saturate(4.6) hue-rotate(-60deg) brightness(1.08);
+}
+:root[data-private="true"] body {
+  background:
+    radial-gradient(900px 500px at 50% -10%, rgba(185, 28, 53, 0.28), transparent 70%),
+    radial-gradient(700px 420px at 85% 30%, rgba(255, 100, 80, 0.1), transparent 70%), var(--bg);
+}
+:root[data-private="true"] .aurora {
+  background:
+    radial-gradient(400px 200px at 20% 70%, rgba(240, 75, 96, 0.1), transparent 70%),
+    radial-gradient(420px 220px at 80% 60%, rgba(255, 154, 137, 0.07), transparent 70%);
+}
+:root[data-private="true"] .clock {
+  background: linear-gradient(100deg, #fff1f2, #ffc4c4 45%, #ff9a89);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+:root[data-private="true"] .mark {
+  filter: var(--private-logo-filter) drop-shadow(0 0 22px rgba(240, 75, 96, 0.38));
+}
+:root[data-private="true"] .search:focus-within {
+  border-color: rgba(240, 75, 96, 0.7);
+  box-shadow:
+    0 0 0 4px rgba(240, 75, 96, 0.12),
+    0 10px 40px rgba(0, 0, 0, 0.35);
+}
+:root[data-private="true"] .link:hover {
+  background: rgba(240, 75, 96, 0.1);
+  border-color: rgba(240, 75, 96, 0.35);
+}
+:root[data-private="true"] .stats-card {
+  background: rgba(37, 16, 22, 0.6);
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+:root[data-private="true"] .stats-card:hover {
+  border-color: rgba(240, 75, 96, 0.42);
+  background: rgba(48, 20, 27, 0.65);
+}
+:root[data-private="true"] .stats-dashboard::backdrop {
+  background: rgba(8, 2, 4, 0.64);
+}
+:root[data-private="true"] .dash-shell {
+  background: #190c10f0;
+  border-color: rgba(240, 75, 96, 0.2);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.5);
+}
+:root[data-private="true"] .dash-close:hover {
+  border-color: rgba(240, 75, 96, 0.4);
+}
+:root[data-private="true"] .dash-foot {
+  border-top-color: rgba(240, 75, 96, 0.1);
+}
+:root[data-private="true"] .dash-btn.danger {
+  background: linear-gradient(135deg, #ff6e82, var(--private-deep));
+}
+:root[data-private="true"] .foot {
+  border-top-color: rgba(240, 75, 96, 0.08);
+}
+
+/* Nova Dashboard summary widget */
+.dashboard-open {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+/* Interface scale from Settings (75%-200%). Nova Home is laid out at
+   1/scale so the zoomed page still fits the WebView exactly. */
+body {
+  zoom: var(--ui-scale, 1);
+  width: calc(100vw / var(--ui-scale, 1));
+  min-height: calc(100vh / var(--ui-scale, 1));
+}
+
+/* ---- Accessibility media queries --------------------------------------- */
+/* A visible focus ring for every interactive element, not only a few. */
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+/* The same reduction when the preference (not only the OS) asks for it. */
+:root[data-nova-motion="reduced"] .aurora,
+:root.home-fade[data-nova-motion="reduced"] .home {
+  animation: none;
+}
+:root[data-nova-motion="reduced"] *,
+:root[data-nova-motion="reduced"] *::before,
+:root[data-nova-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+:root[data-nova-motion="reduced"] .stats-card {
+  transition: none;
+}
+@media (prefers-contrast: more) {
+  :root {
+    --muted: #d9d5ef;
+    --line: rgba(205, 195, 255, 0.42);
+  }
+  .link,
+  .stats-card,
+  .foot-btn,
+  .wallpaper-btn,
+  [role="dialog"] {
+    border: 1px solid var(--line);
+  }
+}
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+  .link,
+  .stats-card,
+  .foot-btn,
+  .wallpaper-btn,
+  [role="dialog"] {
+    border: 1px solid ButtonBorder;
+  }
+}
+
+/* First-run import suggestion on Nova Home. It sits in the open area
+   between the clock and the search box (never splitting the branding group). */
+.import-onboarding {
+  order: 5;
+  justify-self: center;
+  width: min(720px, 100%);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px 18px;
+  display: grid;
+  gap: 8px;
+}
+.import-onboarding h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.import-onboarding p {
+  margin: 0;
+  color: var(--muted);
+}
+.import-onboarding-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ---- Search engine picker and local suggestions ------------------------- */
+.search {
+  position: relative;
+}
+.engine {
+  max-width: 180px;
+  padding: 3px 6px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 10px;
+}
+.engine option {
+  background: #14122a;
+  color: var(--text);
+}
+.search-suggestions {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  background: rgba(13, 11, 30, 0.97);
+  box-shadow: 0 16px 50px rgba(0, 0, 0, 0.45);
+}
+.suggestion {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  width: 100%;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.suggestion:hover,
+.suggestion.active {
+  background: rgba(163, 92, 255, 0.16);
+}
+.suggestion-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.suggestion-host {
+  margin-left: auto;
+  color: var(--dim);
+  font-size: 9px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- Favicon with an initial fallback ------------------------------------ */
+.link .initial {
+  position: relative;
+  overflow: hidden;
+}
+.link .initial-text {
+  line-height: 1;
+}
+.link .favicon {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: inherit;
+  background: rgba(8, 8, 18, 0.9);
+}
+
+/* ---- Shortcut, wallpaper and accent editors ----------------------------- */
+.customize-input {
+  min-width: 0;
+  padding: 5px 7px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  font: inherit;
+  font-size: 10px;
+}
+.customize-input.invalid {
+  border-color: #ff6e82;
+  box-shadow: 0 0 0 2px rgba(255, 110, 130, 0.18);
+}
+.customize-select {
+  padding: 4px 7px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  font: inherit;
+  font-size: 10px;
+}
+.customize-select option {
+  background: #14122a;
+  color: var(--text);
+}
+.theme-file {
+  max-width: 220px;
+  color: var(--muted);
+  font: inherit;
+  font-size: 10px;
+}
+.theme-file::file-selector-button {
+  margin-inline-end: 6px;
+  padding: 4px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+#theme-status:empty {
+  display: none;
+}
+.shortcut-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.shortcut-row {
+  display: grid;
+  grid-template-columns: minmax(80px, 1fr) minmax(140px, 2fr) auto auto auto;
+  gap: 5px;
+  align-items: center;
+}
+.wallpaper-file-row .customize-input {
+  flex: 1 1 220px;
+}
+.customize-error {
+  margin: 0;
+  color: #ff9aa7;
+  font-size: 10px;
+}
+.customize-foot-actions {
+  display: flex;
+  gap: 8px;
+}
+#accent-color {
+  width: 34px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: transparent;
+  cursor: pointer;
+}
+@media (max-width: 520px) {
+  .shortcut-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}

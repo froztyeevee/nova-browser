@@ -1,0 +1,30 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+@import url("design-system/tokens.css");
+
+:root {
+  --nova-chrome-bg: var(--nova-surface-0);
+  --nova-chrome-fg: var(--nova-text-1);
+  --nova-chrome-border: var(--nova-border);
+  --nova-toolbar-height: 40px;
+}
+
+window,
+dialog {
+  background-color: var(--nova-chrome-bg);
+  color: var(--nova-chrome-fg);
+}
+
+toolbar {
+  min-height: var(--nova-toolbar-height);
+  border-color: var(--nova-chrome-border);
+}
+
+.nova-chrome-surface {
+  background: var(--nova-surface-1);
+  color: var(--nova-text-1);
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-md);
+}

@@ -1,0 +1,707 @@
+<!doctype html>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self' chrome:; script-src 'self' chrome:; style-src 'self' chrome: 'unsafe-inline'; img-src 'self' chrome: data:; media-src 'self' chrome: data:; connect-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Nova Home</title>
+    <script src="chrome://browser/content/nova/boot.js"></script>
+    <link
+      rel="stylesheet"
+      href="chrome://browser/content/nova/design-system/tokens.css"
+    />
+    <link
+      rel="stylesheet"
+      href="chrome://browser/content/nova/design-system/components.css"
+    />
+    <link rel="stylesheet" href="chrome://browser/content/nova/home.css" />
+  </head>
+  <body>
+    <div id="wallpaper" class="wallpaper" aria-hidden="true" hidden>
+      <video
+        id="wallpaper-video"
+        class="wallpaper-media"
+        playsinline
+        muted
+        loop
+        preload="metadata"
+        hidden
+      ></video>
+      <img id="wallpaper-image" class="wallpaper-media" alt="" hidden />
+      <div id="wallpaper-scrim" class="wallpaper-scrim"></div>
+    </div>
+    <div class="aurora" aria-hidden="true"></div>
+    <main id="home" class="home">
+      <header class="hero" data-widget="hero">
+        <img
+          class="mark"
+          src="chrome://browser/content/nova/brand/nova-logo.png"
+          alt=""
+          aria-hidden="true"
+        />
+        <div class="hero-text">
+          <h1>Nova</h1>
+          <p>Your launchpad for the web.</p>
+        </div>
+      </header>
+
+      <section
+        id="import-onboarding"
+        class="import-onboarding"
+        aria-labelledby="import-onboarding-title"
+        hidden
+      >
+        <h2 id="import-onboarding-title">Import from current browser</h2>
+        <p>
+          Bring your bookmarks, history and open tabs from the browser you use
+          now. Nothing is uploaded, and nothing is imported without a preview.
+        </p>
+        <div class="import-onboarding-actions">
+          <button id="import-open" class="dash-btn" type="button">
+            Import from current browser
+          </button>
+          <button id="import-skip" class="dash-btn" type="button">
+            Skip for now
+          </button>
+        </div>
+      </section>
+
+      <section
+        id="clock-widget"
+        class="clock-widget"
+        data-widget="clock"
+        aria-label="Date and time"
+      >
+        <div id="clock" class="clock">--:--</div>
+        <div id="date" class="date"></div>
+      </section>
+
+      <form
+        id="search-widget"
+        class="search"
+        data-widget="search"
+        role="search"
+        aria-label="Search or enter an address"
+      >
+        <span class="search-icon" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="M16 16l5 5" />
+          </svg>
+        </span>
+        <input
+          id="search-input"
+          type="text"
+          autocomplete="off"
+          spellcheck="false"
+          aria-label="Search or enter an address"
+          placeholder="Search the web or enter an address"
+          aria-autocomplete="list"
+          aria-controls="search-suggestions"
+          aria-expanded="false"
+        />
+        <button type="submit" class="search-go">Go</button>
+        <div
+          id="search-suggestions"
+          class="search-suggestions"
+          role="listbox"
+          aria-label="Search suggestions"
+          hidden
+        ></div>
+      </form>
+
+      <section
+        id="quick-links-widget"
+        class="links-widget"
+        data-widget="quick_links"
+        aria-labelledby="quick-links-title"
+      >
+        <h2 id="quick-links-title">Quick links</h2>
+        <div id="quick-links" class="links"></div>
+      </section>
+
+      <section
+        id="recent-widget"
+        class="links-widget"
+        data-widget="recent"
+        aria-labelledby="recent-title"
+      >
+        <h2 id="recent-title">Recently visited</h2>
+        <div id="recent" class="links recent"></div>
+      </section>
+
+      <section
+        id="frequent-widget"
+        class="links-widget"
+        data-widget="frequent"
+        aria-labelledby="frequent-title"
+      >
+        <h2 id="frequent-title">Frequently visited</h2>
+        <div id="frequent" class="links frequent"></div>
+      </section>
+
+      <section
+        id="saved-groups-widget"
+        class="links-widget saved-groups-widget"
+        data-widget="saved_groups"
+        aria-labelledby="saved-groups-title"
+        hidden
+      >
+        <h2 id="saved-groups-title">Saved tab groups</h2>
+        <div id="saved-groups" class="links saved-groups"></div>
+        <p id="saved-groups-empty" class="notes-empty" hidden>
+          No saved tab groups yet.
+        </p>
+      </section>
+
+      <section
+        id="notes-widget"
+        class="notes-widget"
+        data-widget="notes"
+        aria-labelledby="notes-title"
+      >
+        <div class="notes-head">
+          <h2 id="notes-title">Quick Notes</h2>
+          <button id="note-new" class="dash-btn small" type="button">
+            New note
+          </button>
+        </div>
+        <p id="notes-private-hint" class="notes-hint" hidden>
+          Private notes are temporary and clear when this page closes.
+        </p>
+        <input
+          id="notes-search"
+          class="notes-search"
+          type="search"
+          aria-label="Search notes"
+          placeholder="Search notes"
+          autocomplete="off"
+        />
+        <div id="notes-list" class="notes-list" role="list"></div>
+        <p id="notes-empty" class="notes-empty">
+          No notes yet. Create a note to keep a thought nearby.
+        </p>
+        <div id="note-editor" class="note-editor" hidden>
+          <label for="note-title">Title</label>
+          <input
+            id="note-title"
+            class="notes-search"
+            type="text"
+            maxlength="80"
+            autocomplete="off"
+          />
+          <label for="note-body">Note</label>
+          <textarea
+            id="note-body"
+            class="note-body"
+            maxlength="4096"
+            rows="5"
+            spellcheck="true"
+          ></textarea>
+          <div class="notes-actions">
+            <button id="note-pin" class="dash-btn small" type="button">
+              Pin
+            </button>
+            <button id="note-copy" class="dash-btn small" type="button">
+              Copy
+            </button>
+            <button id="note-clear" class="dash-btn small" type="button">
+              Clear text
+            </button>
+            <button id="note-export" class="dash-btn small" type="button">
+              Export Markdown
+            </button>
+            <button id="note-delete" class="dash-btn small" type="button">
+              Delete
+            </button>
+          </div>
+        </div>
+        <p
+          id="notes-status"
+          class="notes-hint"
+          role="status"
+          aria-live="polite"
+        ></p>
+        <button id="note-undo" class="dash-btn small" type="button" hidden>
+          Undo delete
+        </button>
+      </section>
+
+      <section
+        id="stats-widget"
+        class="stats-widget"
+        data-widget="stats"
+        aria-labelledby="stats-title"
+        data-layout="expanded"
+        hidden
+      >
+        <div class="stats-head">
+          <h2 id="stats-title">Statistics</h2>
+          <span id="stats-scope" class="stats-scope">Today</span>
+        </div>
+        <button
+          id="stats-open"
+          class="stats-card"
+          type="button"
+          aria-haspopup="dialog"
+          aria-controls="stats-dashboard"
+        >
+          <span class="stat" data-metric="blocked">
+            <span class="stat-value" id="stat-blocked" data-count="0">0</span>
+            <span class="stat-label" id="label-blocked"
+              >Trackers &amp; ads blocked</span
+            >
+            <span class="stat-note" id="note-blocked"></span>
+          </span>
+          <span class="stat" data-metric="hidden">
+            <span class="stat-value" id="stat-hidden" data-count="0">0</span>
+            <span class="stat-label" id="label-hidden"
+              >Advertising elements hidden</span
+            >
+          </span>
+          <span class="stat" data-metric="cookies">
+            <span class="stat-value" id="stat-cookies" data-count="0">0</span>
+            <span class="stat-label" id="label-cookies"
+              >Cookie notices hidden</span
+            >
+          </span>
+          <span class="stat-empty" id="stats-empty" hidden
+            >No statistics to show</span
+          >
+        </button>
+      </section>
+
+      <section
+        id="gaming-widget"
+        class="info-widget"
+        data-widget="gaming"
+        aria-labelledby="gaming-title"
+        hidden
+      >
+        <h2 id="gaming-title">Gaming</h2>
+        <div id="gaming-body" class="info-grid"></div>
+      </section>
+
+      <section
+        id="performance-widget"
+        class="info-widget"
+        data-widget="performance"
+        aria-labelledby="performance-title"
+        hidden
+      >
+        <h2 id="performance-title">Performance</h2>
+        <div id="performance-body" class="info-grid"></div>
+      </section>
+
+      <section
+        id="dashboard-widget"
+        class="info-widget"
+        data-widget="dashboard"
+        aria-labelledby="dashboard-title"
+        hidden
+      >
+        <h2 id="dashboard-title">Nova Dashboard</h2>
+        <div id="dashboard-body" class="info-grid"></div>
+      </section>
+
+      <section
+        id="news-widget"
+        class="news-widget"
+        data-widget="news"
+        aria-labelledby="news-title"
+        hidden
+      >
+        <div class="news-head">
+          <h2 id="news-title">Gaming news</h2>
+          <div
+            id="news-filters"
+            class="news-filters"
+            role="group"
+            aria-label="Filter news by platform"
+          ></div>
+        </div>
+        <div id="news-body" class="news-list"></div>
+        <div
+          id="news-calendar"
+          class="news-calendar"
+          aria-labelledby="news-calendar-title"
+        >
+          <h3 id="news-calendar-title">Release calendar</h3>
+          <div id="news-reminders" class="news-reminders"></div>
+        </div>
+        <p id="news-attribution" class="news-attribution"></p>
+      </section>
+
+      <footer class="foot" data-widget="foot">
+        <span
+          >Widgets are customizable in
+          <strong>Settings → Appearance</strong>.</span
+        >
+        <button
+          id="customize-home"
+          class="foot-btn"
+          type="button"
+          aria-haspopup="dialog"
+          aria-controls="home-customize"
+        >
+          Customize Home
+        </button>
+        <select
+          id="search-engine"
+          class="engine"
+          aria-label="Search engine"
+          hidden
+        ></select>
+      </footer>
+    </main>
+
+    <div id="wallpaper-controls" class="wallpaper-controls" hidden>
+      <button
+        id="wallpaper-toggle"
+        class="wallpaper-btn"
+        type="button"
+        aria-pressed="false"
+        aria-label="Pause wallpaper"
+      >
+        Pause
+      </button>
+      <span
+        id="wallpaper-status"
+        class="wallpaper-status"
+        role="status"
+        aria-live="polite"
+      ></span>
+    </div>
+
+    <dialog
+      id="home-customize"
+      class="home-customize"
+      aria-labelledby="customize-title"
+    >
+      <div class="customize-shell">
+        <header class="customize-head">
+          <h2 id="customize-title">Customize Nova Home</h2>
+          <button
+            id="customize-close"
+            class="dash-close"
+            type="button"
+            aria-label="Close"
+          >
+            ×
+          </button>
+        </header>
+        <p class="customize-note">
+          Drag a widget by its handle, or use the buttons here. The arrangement
+          is saved for this profile.
+        </p>
+        <div id="customize-widgets" class="customize-widgets"></div>
+        <p id="customize-unavailable" class="customize-hint"></p>
+
+        <section id="customize-wallpaper" class="customize-section" hidden>
+          <h3>Wallpaper</h3>
+          <div class="customize-row wallpaper-file-row">
+            <input
+              id="wallpaper-file"
+              class="customize-input"
+              type="text"
+              spellcheck="false"
+              placeholder="C:\Pictures\wallpaper.jpg"
+              aria-label="Wallpaper image path"
+            />
+            <button id="wallpaper-browse" class="dash-btn small" type="button">
+              Browse…
+            </button>
+            <button id="wallpaper-apply" class="dash-btn small" type="button">
+              Apply
+            </button>
+            <button id="wallpaper-clear" class="dash-btn small" type="button">
+              Remove
+            </button>
+          </div>
+          <p id="wallpaper-file-status" class="customize-hint"></p>
+          <div class="customize-row">
+            <button id="wallpaper-play" class="dash-btn" type="button">
+              Pause wallpaper
+            </button>
+            <span id="wallpaper-reasons" class="customize-hint"></span>
+          </div>
+          <label class="customize-row" for="wallpaper-brightness"
+            ><span>Brightness</span>
+            <input
+              id="wallpaper-brightness"
+              type="range"
+              min="20"
+              max="100"
+              step="5"
+              value="70"
+            />
+            <span id="wallpaper-brightness-value" class="customize-hint"
+              >70%</span
+            >
+          </label>
+          <label class="customize-row" for="wallpaper-blur"
+            ><span>Blur</span>
+            <input
+              id="wallpaper-blur"
+              type="range"
+              min="0"
+              max="40"
+              step="2"
+              value="0"
+            />
+            <span id="wallpaper-blur-value" class="customize-hint">0 px</span>
+          </label>
+          <p class="customize-hint">
+            Playback pauses while Home is hidden, in Gaming Mode and when
+            Windows asks for reduced motion. Saved values live in Settings →
+            Appearance.
+          </p>
+        </section>
+
+        <section class="customize-section">
+          <h3>Quick links</h3>
+          <p id="shortcuts-source" class="customize-hint"></p>
+          <div id="shortcut-editor" class="shortcut-editor"></div>
+          <div class="customize-row">
+            <button id="shortcut-add" class="dash-btn small" type="button">
+              Add shortcut
+            </button>
+            <button id="shortcut-apply" class="dash-btn small" type="button">
+              Apply
+            </button>
+            <button id="shortcut-reset" class="dash-btn small" type="button">
+              Use bookmarks toolbar
+            </button>
+          </div>
+          <p
+            id="shortcut-error"
+            class="customize-error"
+            role="alert"
+            hidden
+          ></p>
+        </section>
+
+        <section class="customize-section">
+          <h3>Accent color</h3>
+          <div class="customize-row">
+            <input
+              id="accent-color"
+              type="color"
+              value="#58e7ff"
+              aria-label="Accent color"
+            />
+            <button id="accent-reset" class="dash-btn small" type="button">
+              Default accent
+            </button>
+          </div>
+        </section>
+
+        <section class="customize-section" id="customize-theme">
+          <h3>Theme</h3>
+          <div class="customize-row">
+            <label for="theme-mode">Mode</label>
+            <select id="theme-mode" class="customize-select">
+              <option value="system">System</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+            <label for="theme-motion">Motion</label>
+            <select id="theme-motion" class="customize-select">
+              <option value="">Follow system</option>
+              <option value="full">Full</option>
+              <option value="reduced">Reduced</option>
+            </select>
+          </div>
+          <div class="customize-row">
+            <input
+              id="theme-import"
+              class="theme-file"
+              type="file"
+              accept="application/json,.json"
+              aria-label="Import theme JSON"
+            />
+            <button
+              id="theme-export"
+              class="dash-btn small"
+              type="button"
+              disabled
+            >
+              Export theme
+            </button>
+            <button id="theme-reset" class="dash-btn small" type="button">
+              Reset theme
+            </button>
+          </div>
+          <p id="theme-status" class="customize-hint" role="status"></p>
+          <p class="customize-hint">
+            A theme is colors only: no scripts, styles or links. An imported
+            file is validated before anything is saved.
+          </p>
+        </section>
+
+        <footer class="customize-foot">
+          <button id="layout-reset" class="dash-btn" type="button">
+            Reset layout
+          </button>
+          <div class="customize-foot-actions">
+            <button id="home-reset" class="dash-btn danger" type="button">
+              Reset Home
+            </button>
+            <button id="customize-done" class="dash-btn danger" type="button">
+              Done
+            </button>
+          </div>
+        </footer>
+        <div id="home-reset-confirm" class="dash-confirm" hidden>
+          <p>
+            Clear every Nova Home preference for this profile and return to the
+            defaults?
+          </p>
+          <div class="dash-confirm-actions">
+            <button id="home-reset-cancel" class="dash-btn" type="button">
+              Cancel
+            </button>
+            <button
+              id="home-reset-confirm-button"
+              class="dash-btn danger"
+              type="button"
+            >
+              Reset Home
+            </button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog
+      id="stats-dashboard"
+      class="stats-dashboard"
+      aria-labelledby="dash-title"
+    >
+      <div class="dash-shell">
+        <header class="dash-head">
+          <div>
+            <h2 id="dash-title">Shields statistics</h2>
+            <p id="dash-sub" class="dash-sub"></p>
+          </div>
+          <button
+            id="dash-close"
+            class="dash-close"
+            type="button"
+            aria-label="Close"
+          >
+            ×
+          </button>
+        </header>
+
+        <div class="dash-ranges" role="tablist" aria-label="Time range">
+          <button
+            type="button"
+            role="tab"
+            data-range="today"
+            aria-selected="true"
+          >
+            Today
+          </button>
+          <button type="button" role="tab" data-range="7" aria-selected="false">
+            7 days
+          </button>
+          <button
+            type="button"
+            role="tab"
+            data-range="30"
+            aria-selected="false"
+          >
+            30 days
+          </button>
+          <button
+            type="button"
+            role="tab"
+            data-range="all"
+            aria-selected="false"
+          >
+            All time
+          </button>
+        </div>
+
+        <div class="dash-hero">
+          <span id="dash-total" class="dash-number">0</span>
+          <span id="dash-total-label" class="dash-label"
+            >Trackers &amp; ads blocked</span
+          >
+        </div>
+
+        <div class="dash-strip">
+          <div class="dash-cell">
+            <span id="dash-cosmetic" class="dash-cell-value">0</span>
+            <span class="dash-cell-label">Elements hidden</span>
+          </div>
+          <div class="dash-cell">
+            <span id="dash-cookies" class="dash-cell-value">0</span>
+            <span class="dash-cell-label">Cookie notices hidden</span>
+          </div>
+        </div>
+
+        <div id="dash-breakdown" class="dash-breakdown" hidden></div>
+
+        <section class="dash-graph-wrap" aria-labelledby="dash-graph-title">
+          <h3 id="dash-graph-title">Daily activity</h3>
+          <div
+            id="dash-graph"
+            class="dash-graph"
+            role="img"
+            aria-label="Daily activity graph"
+          ></div>
+          <div id="dash-graph-note" class="dash-graph-note"></div>
+        </section>
+
+        <footer class="dash-foot">
+          <span id="dash-source" class="dash-source"></span>
+          <div class="dash-actions">
+            <button id="dash-reset" class="dash-reset" type="button">
+              Reset statistics…
+            </button>
+          </div>
+        </footer>
+        <div id="dash-confirm" class="dash-confirm" hidden>
+          <p id="dash-confirm-text">
+            Delete all stored Shields statistics for this profile?
+          </p>
+          <div class="dash-confirm-actions">
+            <button id="dash-reset-cancel" class="dash-btn" type="button">
+              Cancel
+            </button>
+            <button
+              id="dash-reset-confirm"
+              class="dash-btn danger"
+              type="button"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <script
+      type="module"
+      src="chrome://browser/content/nova/nova-theme-page.mjs"
+    ></script>
+    <script src="chrome://browser/content/nova/customize-core.js"></script>
+    <script src="chrome://browser/content/nova/stats-core.js"></script>
+    <script src="chrome://browser/content/nova/dashboard-core.js"></script>
+    <script src="chrome://browser/content/nova/nova-home-api.js"></script>
+    <script src="chrome://browser/content/nova/home.js"></script>
+  </body>
+</html>

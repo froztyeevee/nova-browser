@@ -1,0 +1,12 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+source $topsrcdir/browser/config/mozconfig
+
+mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj-nova
+export CFLAGS="-Wno-incompatible-pointer-types"
+ac_add_options --with-branding=browser/branding/nova
+ac_add_options --with-version-file-path=browser/branding/nova
+ac_add_options --disable-updater
+ac_add_options --disable-maintenance-service

@@ -1,0 +1,97 @@
+/* Nova Browser design tokens — single source of truth for the chrome UI. */
+:root {
+  /* Official palette */
+  --nova-midnight: #090d1b;
+  --nova-secondary: #17152b;
+  --nova-violet: #7955f5;
+  --nova-violet-light: #a78bfa;
+  --nova-cyan: #20d9f2;
+  --nova-white: #f4f4fa;
+  --nova-muted: #9294a8;
+
+  /* Derived surfaces */
+  --nova-surface-0: var(--nova-midnight);
+  --nova-surface-1: var(--nova-secondary);
+  --nova-surface-2: color-mix(in srgb, var(--nova-secondary) 82%, var(--nova-violet) 18%);
+  --nova-surface-hover: color-mix(in srgb, var(--nova-surface-1) 88%, var(--nova-violet-light) 12%);
+  --nova-border: color-mix(in srgb, var(--nova-muted) 28%, transparent);
+  --nova-border-strong: color-mix(in srgb, var(--nova-violet-light) 55%, transparent);
+
+  /* Typography */
+  --nova-font-ui: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --nova-font-mono: "Cascadia Code", "Consolas", monospace;
+  --nova-text-1: var(--nova-white);
+  --nova-text-2: var(--nova-muted);
+
+  /* Geometry */
+  --nova-radius-sm: 6px;
+  --nova-radius-md: 10px;
+  --nova-radius-lg: 16px;
+  --nova-radius-pill: 999px;
+  --nova-focus-ring: 0 0 0 2px var(--nova-surface-0), 0 0 0 4px var(--nova-cyan);
+  --nova-space-1: 4px;
+  --nova-space-2: 8px;
+  --nova-space-3: 12px;
+  --nova-space-4: 16px;
+  --nova-space-5: 24px;
+  --nova-space-6: 32px;
+
+  /* Elevation and motion — subtle, never neon. */
+  --nova-shadow-1: 0 2px 8px rgb(0 0 0 / 0.3);
+  --nova-shadow-2: 0 12px 32px rgb(0 0 0 / 0.42);
+  --nova-glow-violet: 0 0 24px color-mix(in srgb, var(--nova-violet) 32%, transparent);
+  --nova-duration-fast: 120ms;
+  --nova-duration-panel: 220ms;
+  --nova-easing-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --nova-transition: var(--nova-duration-panel) var(--nova-easing-standard);
+}
+
+/* Gaming mode intensifies motion and adds a performance strip. */
+:root[data-nova-mode="gaming"] {
+  --nova-accent: var(--nova-cyan);
+  --nova-tab-height: 30px;
+  --nova-animation-scale: 1.25;
+}
+
+:root[data-nova-mode="everyday"] {
+  --nova-accent: var(--nova-violet);
+  --nova-tab-height: 36px;
+  --nova-animation-scale: 1;
+}
+
+/* Light and high-contrast theme hooks. */
+:root[data-nova-theme="light"] {
+  --nova-surface-0: #f4f4fa;
+  --nova-surface-1: #ffffff;
+  --nova-text-1: #17152b;
+  --nova-text-2: #55576b;
+  --nova-border: rgb(23 21 43 / 0.16);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --nova-transition: 0ms;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+  }
+}
+
+@media (forced-colors: active) {
+  :root {
+    --nova-surface-0: Canvas;
+    --nova-surface-1: Canvas;
+    --nova-surface-2: Canvas;
+    --nova-surface-hover: Highlight;
+    --nova-text-1: CanvasText;
+    --nova-text-2: CanvasText;
+    --nova-border: CanvasText;
+    --nova-border-strong: Highlight;
+    --nova-accent: Highlight;
+    --nova-shadow-1: none;
+    --nova-shadow-2: none;
+    --nova-glow-violet: none;
+  }
+}

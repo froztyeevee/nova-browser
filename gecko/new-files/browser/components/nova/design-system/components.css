@@ -1,0 +1,154 @@
+/* Reusable Nova chrome components. Class names mirror the Rust component names. */
+@import url("tokens.css");
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--nova-font-ui);
+  color: var(--nova-text-1);
+  background: var(--nova-surface-0);
+}
+
+/* NovaButton */
+.NovaButton {
+  appearance: none;
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-md);
+  background: var(--nova-surface-2);
+  color: var(--nova-text-1);
+  padding: var(--nova-space-2) var(--nova-space-4);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--nova-transition), border-color var(--nova-transition),
+              transform var(--nova-transition);
+}
+.NovaButton:hover { background: var(--nova-surface-hover); border-color: var(--nova-border-strong); }
+.NovaButton:active { transform: translateY(1px); }
+.NovaButton:focus-visible { outline: 2px solid var(--nova-cyan); outline-offset: 2px; }
+.NovaButton:disabled { opacity: .45; cursor: not-allowed; }
+.NovaButton[data-loading="true"] { color: transparent; pointer-events: none; position: relative; }
+.NovaButton[data-loading="true"]::after {
+  content: ""; position: absolute; inset: 35% 45%;
+  border: 2px solid var(--nova-cyan); border-right-color: transparent;
+  border-radius: 50%; animation: nova-spin .7s linear infinite;
+}
+.NovaButton[data-variant="primary"] {
+  background: linear-gradient(135deg, var(--nova-violet), var(--nova-violet-light));
+  border-color: transparent; color: #fff;
+}
+
+/* NovaIconButton */
+.NovaIconButton {
+  width: 32px; height: 32px; display: grid; place-items: center;
+  border: 0; border-radius: var(--nova-radius-sm);
+  background: transparent; color: var(--nova-text-2); cursor: pointer;
+  transition: color var(--nova-transition), background var(--nova-transition);
+}
+.NovaIconButton:hover { color: var(--nova-text-1); background: var(--nova-surface-hover); }
+.NovaIconButton:focus-visible { outline: 2px solid var(--nova-cyan); }
+.NovaIconButton[aria-pressed="true"] { color: var(--nova-cyan); }
+
+/* NovaAddressBar */
+.NovaAddressBar {
+  display: flex; align-items: center; gap: var(--nova-space-2);
+  height: 36px; padding: 0 var(--nova-space-3);
+  background: var(--nova-surface-1);
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-pill);
+}
+.NovaAddressBar:focus-within { border-color: var(--nova-border-strong); box-shadow: var(--nova-glow-violet); }
+.NovaAddressBar input {
+  flex: 1; border: 0; outline: 0; background: transparent;
+  color: var(--nova-text-1); font: inherit;
+}
+
+/* NovaTab */
+.NovaTab {
+  height: var(--nova-tab-height);
+  display: inline-flex; align-items: center; gap: var(--nova-space-2);
+  padding: 0 var(--nova-space-3);
+  border-radius: var(--nova-radius-sm);
+  color: var(--nova-text-2);
+  background: transparent;
+  transition: background var(--nova-transition), color var(--nova-transition);
+}
+.NovaTab:hover { background: var(--nova-surface-hover); color: var(--nova-text-1); }
+.NovaTab[aria-selected="true"] {
+  background: var(--nova-surface-1); color: var(--nova-text-1);
+  border-bottom: 2px solid var(--nova-accent);
+}
+.NovaTab[data-pinned="true"] .NovaTab__title { font-size: 12px; }
+
+/* NovaSidebar / NovaCard / NovaDashboardCard */
+.NovaSidebar { width: 220px; background: var(--nova-surface-1); padding: var(--nova-space-3); }
+.NovaCard, .NovaDashboardCard {
+  background: var(--nova-surface-1);
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-lg);
+  padding: var(--nova-space-4);
+  box-shadow: var(--nova-shadow-1);
+}
+.NovaDashboardCard__value { font-size: 28px; font-weight: 700; color: var(--nova-cyan); }
+
+/* NovaToggle */
+.NovaToggle {
+  appearance: none; width: 38px; height: 22px; border-radius: var(--nova-radius-pill);
+  background: var(--nova-surface-2); border: 1px solid var(--nova-border);
+  position: relative; cursor: pointer; transition: background var(--nova-transition);
+}
+.NovaToggle::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px;
+  border-radius: 50%; background: var(--nova-muted); transition: transform var(--nova-transition);
+}
+.NovaToggle:checked { background: var(--nova-violet); border-color: transparent; }
+.NovaToggle:checked::after { transform: translateX(16px); background: #fff; }
+.NovaToggle:focus-visible { outline: 2px solid var(--nova-cyan); outline-offset: 2px; }
+
+/* NovaProgressBar */
+.NovaProgressBar {
+  height: 6px; border-radius: var(--nova-radius-pill);
+  background: var(--nova-surface-2); overflow: hidden;
+}
+.NovaProgressBar > span {
+  display: block; height: 100%;
+  background: linear-gradient(90deg, var(--nova-violet), var(--nova-cyan));
+  transition: width var(--nova-transition);
+}
+
+/* NovaModal / NovaTooltip / NovaContextMenu / NovaNotification */
+.NovaModal {
+  position: fixed; inset: 0; display: grid; place-items: center;
+  background: rgb(0 0 0 / .55); backdrop-filter: blur(4px);
+}
+.NovaModal__panel {
+  background: var(--nova-surface-1); border: 1px solid var(--nova-border-strong);
+  border-radius: var(--nova-radius-lg); padding: var(--nova-space-5);
+  box-shadow: var(--nova-shadow-2); max-width: 480px;
+}
+.NovaTooltip {
+  background: var(--nova-secondary); color: var(--nova-text-1);
+  border-radius: var(--nova-radius-sm); padding: 4px 8px; font-size: 12px;
+  box-shadow: var(--nova-shadow-1);
+}
+.NovaContextMenu {
+  background: var(--nova-surface-1); border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-md); box-shadow: var(--nova-shadow-2);
+  padding: var(--nova-space-1); min-width: 180px;
+}
+.NovaNotification {
+  border-left: 3px solid var(--nova-cyan); background: var(--nova-surface-1);
+  border-radius: var(--nova-radius-md); padding: var(--nova-space-3);
+  box-shadow: var(--nova-shadow-1);
+}
+
+.NovaSettingsPanel { display: grid; gap: var(--nova-space-3); max-width: 720px; }
+.NovaSearchBar { display: flex; gap: var(--nova-space-2); }
+.NovaSearchBar input {
+  flex: 1; background: var(--nova-surface-1); color: var(--nova-text-1);
+  border: 1px solid var(--nova-border); border-radius: var(--nova-radius-md);
+  padding: var(--nova-space-2) var(--nova-space-3); font: inherit;
+}
+
+@keyframes nova-spin { to { transform: rotate(360deg); } }

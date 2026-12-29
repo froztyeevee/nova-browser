@@ -1,0 +1,224 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* Nova chrome skin. Imported last from browser-shared.css.
+ * Tokens stay in the Nova component jar (browser/components/nova) as the
+ * single copy shared with about:nova and Nova Home. The --nova-* theme
+ * variables are set on the root by nova-theme.js from nova.theme.* prefs. */
+/* stylelint-disable stylelint-plugin-mozilla/use-design-tokens */
+@import url("chrome://browser/content/nova/design-system/tokens.css");
+
+:root {
+  --nova-chrome-accent: var(--nova-accent, var(--nova-violet));
+  --nova-chrome-surface: var(--nova-bg, var(--nova-surface-0));
+  --nova-chrome-toolbar: var(--nova-toolbar, var(--nova-surface-1));
+  --nova-chrome-text: var(--nova-text, var(--nova-text-1));
+  --nova-chrome-border: var(--nova-border);
+  --nova-chrome-focus: var(--nova-focus, var(--nova-accent, var(--nova-violet)));
+  --nova-chrome-transition: var(--nova-motion-duration, 160ms);
+}
+
+:root[data-nova-motion="reduced"] {
+  --inactive-window-transition: 0s;
+  --ext-theme-background-transition: none;
+}
+
+:root[data-nova-theme="light"] {
+  --toolbar-color-scheme: light;
+}
+
+:root[data-nova-theme="dark"] {
+  --toolbar-color-scheme: dark;
+}
+
+:root[data-nova-theme]:not([lwtheme]) {
+  color-scheme: light dark;
+
+  &[data-nova-theme="light"] {
+    color-scheme: light;
+  }
+
+  &[data-nova-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  @media not (forced-colors) {
+    @media (prefers-contrast: no-preference) {
+      --focus-outline-color: var(--nova-chrome-focus);
+      --tab-selected-outline-color: var(--nova-chrome-accent);
+      --toolbar-field-focus-border-color: var(--nova-chrome-focus);
+    }
+  }
+
+  #navigator-toolbox {
+    --toolbar-background-color: var(--nova-chrome-toolbar);
+    --toolbar-text-color: var(--nova-chrome-text);
+    --toolbox-background-color: var(--nova-chrome-surface);
+    --toolbox-text-color: var(--nova-chrome-text);
+    --toolbox-background-gradient: var(--nova-gradient);
+    --chrome-content-separator-color: var(--nova-chrome-border);
+    transition: background-color var(--nova-chrome-transition) ease;
+  }
+
+  #nav-bar,
+  #TabsToolbar,
+  #PersonalToolbar {
+    transition:
+      background-color var(--nova-chrome-transition) ease,
+      color var(--nova-chrome-transition) ease;
+  }
+}
+
+:root:not([lwtheme]) {
+  --nova-chrome-accent: var(--nova-accent, var(--nova-violet));
+  --nova-chrome-surface: var(--nova-bg, var(--nova-surface-0));
+  --nova-chrome-text: var(--nova-text, var(--nova-text-1));
+  --nova-chrome-focus: var(--nova-focus, var(--nova-accent, var(--nova-violet)));
+
+  @media not (forced-colors) {
+    @media (prefers-contrast: no-preference) {
+      --focus-outline-color: var(--nova-chrome-accent);
+      --tab-selected-outline-color: var(--nova-chrome-accent);
+    }
+  }
+
+  #navigator-toolbox {
+    --toolbar-background-color: light-dark(var(--nova-white), var(--nova-surface-0));
+    --toolbar-text-color: light-dark(var(--nova-midnight), var(--nova-text-1));
+  }
+}
+
+:root[data-nova-theme]:not([lwtheme]) {
+  --arrowpanel-background: var(--nova-chrome-surface);
+  --arrowpanel-color: var(--nova-chrome-text);
+  --arrowpanel-border-color: var(--nova-chrome-border);
+  --panel-separator-color: color-mix(in srgb, var(--nova-chrome-border) 70%, transparent);
+  --autocomplete-popup-background: var(--nova-chrome-surface);
+  --autocomplete-popup-color: var(--nova-chrome-text);
+  --autocomplete-popup-separator-color: var(--nova-chrome-border);
+  --input-bgcolor: color-mix(in srgb, var(--nova-chrome-surface) 88%, var(--nova-chrome-text) 12%);
+  --input-color: var(--nova-chrome-text);
+  --input-border-color: var(--nova-chrome-border);
+  --urlbar-box-bgcolor: color-mix(in srgb, var(--nova-chrome-accent) 10%, transparent);
+  --urlbar-box-focus-bgcolor: color-mix(in srgb, var(--nova-chrome-accent) 18%, transparent);
+
+  #urlbar[focused="true"] > #urlbar-background {
+    outline-color: var(--nova-chrome-focus);
+  }
+
+  findbar {
+    border-top: 1px solid var(--nova-chrome-border);
+    transition: background-color var(--nova-chrome-transition) ease;
+  }
+
+  #downloadsPanel-mainView,
+  #unified-extensions-panel .panel-subview-body,
+  #appMenu-mainView {
+    background-color: var(--arrowpanel-background);
+    color: var(--arrowpanel-color);
+  }
+
+  .downloadMainArea:hover,
+  .downloadButton:hover,
+  #unified-extensions-area toolbarbutton:hover,
+  #appMenu-mainView .subviewbutton:hover {
+    background-color: color-mix(in srgb, var(--nova-chrome-accent) 12%, transparent);
+  }
+
+  #sidebar-box {
+    border-inline-end: 1px solid var(--nova-chrome-border);
+  }
+
+  #sidebar-container {
+    --sidebar-background-color: var(--nova-chrome-surface);
+    --sidebar-text-color: var(--nova-chrome-text);
+    --sidebar-border-color: var(--nova-chrome-border);
+  }
+
+  #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab {
+    margin-block: 2px;
+    border-radius: 9px;
+  }
+
+  #tabbrowser-tabs[orient="vertical"] tab-group {
+    margin-block: 6px;
+    border-radius: 10px;
+  }
+
+  #tabbrowser-tabs[orient="vertical"][expanded] .tab-group-label {
+    width: auto;
+    max-width: none;
+    text-align: start;
+    border-radius: 9px;
+    padding-inline: 10px;
+  }
+
+  #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab[selected] > .tab-stack > .tab-background {
+    background: color-mix(in srgb, var(--nova-chrome-accent) 20%, transparent);
+    outline: 1px solid color-mix(in srgb, var(--nova-chrome-accent) 38%, transparent);
+  }
+}
+
+:root[data-nova-theme] {
+  #urlbar {
+    --urlbar-background-border-radius: 11px;
+    --urlbar-background-border: 1px solid color-mix(in srgb, var(--nova-chrome-accent) 34%, transparent);
+    --urlbar-background-outline-focused: 2px solid var(--nova-chrome-focus);
+  }
+
+  #nav-bar .toolbarbutton-1,
+  #urlbar .urlbar-page-action {
+    -moz-context-properties: fill, fill-opacity, stroke;
+    stroke: var(--toolbarbutton-icon-fill);
+  }
+
+  #back-button {
+    list-style-image: url("chrome://browser/skin/nova/back.svg");
+  }
+
+  #forward-button {
+    list-style-image: url("chrome://browser/skin/nova/forward.svg");
+  }
+
+  #reload-button {
+    list-style-image: url("chrome://browser/skin/nova/reload.svg");
+  }
+
+  #stop-button {
+    list-style-image: url("chrome://browser/skin/nova/stop.svg");
+  }
+
+  #star-button,
+  #pageAction-panel-bookmark {
+    list-style-image: url("chrome://browser/skin/nova/bookmark.svg");
+  }
+
+  #downloads-button {
+    list-style-image: url("chrome://browser/skin/nova/downloads.svg");
+  }
+
+  #unified-extensions-button {
+    list-style-image: url("chrome://browser/skin/nova/extensions.svg");
+  }
+
+  #nova-qr-button {
+    list-style-image: url("chrome://browser/skin/nova/qr.svg");
+  }
+
+  #PanelUI-menu-button {
+    list-style-image: url("chrome://browser/skin/nova/menu.svg");
+  }
+
+  #translations-button-icon {
+    list-style-image: url("chrome://browser/skin/nova/translate.svg");
+  }
+
+  #split-view-button-icon {
+    list-style-image: url("chrome://browser/skin/nova/split.svg");
+  }
+
+  #urlbar-background {
+    border-radius: 11px;
+  }
+}

@@ -1,0 +1,25 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+browser.jar:
+        content/browser/nova/home.html            (content/home.html)
+        content/browser/nova/home.js              (content/home.js)
+        content/browser/nova/home.css             (content/home.css)
+        content/browser/nova/boot.js              (content/boot.js)
+        content/browser/nova/nova-home-api.js     (content/nova-home-api.js)
+        content/browser/nova/stats-core.js        (content/stats-core.js)
+        content/browser/nova/customize-core.js    (content/customize-core.js)
+        content/browser/nova/dashboard-core.js    (content/dashboard-core.js)
+        content/browser/nova/nova-home-core.mjs   (content/nova-home-core.mjs)
+        content/browser/nova/NovaGamingService.sys.mjs (content/NovaGamingService.sys.mjs)
+        content/browser/nova/nova-theme-core.mjs  (content/nova-theme-core.mjs)
+        content/browser/nova/nova-theme-page.mjs  (content/nova-theme-page.mjs)
+        content/browser/nova/nova-theme.js        (content/nova-theme.js)
+        content/browser/nova/browser.css          (content/browser.css)
+        content/browser/nova/design-system/tokens.css     (design-system/tokens.css)
+        content/browser/nova/design-system/components.css (design-system/components.css)
+        content/browser/nova/brand/nova-logo.png   (content/brand/nova-logo.png)
+        content/browser/nova/brand/nova-shield.png (content/brand/nova-shield.png)
+        content/browser/nova/brand/nova-shield-original.png (content/brand/nova-shield-original.png)
+        content/browser/nova/nova-qrcode.sys.mjs (content/nova-qrcode.sys.mjs)
