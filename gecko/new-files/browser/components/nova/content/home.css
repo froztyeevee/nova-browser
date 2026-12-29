@@ -463,6 +463,21 @@ body.custom-bg .aurora {
   align-self: flex-start;
   margin-top: auto;
 }
+/* Quick notes directly below statistics: both share the bottom row, with
+   their lower edges level. Notes keep the centered column where it clears the
+   card (620 px plus a 22 px gap) and give up their left side where it doesn't. */
+:root[data-stats-beside-notes] .home > .notes-widget {
+  anchor-name: --nova-notes;
+  --view-width: calc(100vw / var(--ui-scale, 1));
+  margin-top: auto;
+  margin-left: max(0px, 642px - (var(--view-width) - 960px) / 2);
+}
+:root[data-stats-beside-notes] .home > [data-widget].stats-widget {
+  position: absolute;
+  left: 0;
+  bottom: anchor(--nova-notes bottom);
+  margin-top: 0;
+}
 .stats-head {
   display: flex;
   align-items: baseline;

@@ -59,6 +59,7 @@
   const ESSENTIAL_WIDGETS = ["search", "clock"];
   const LAYOUT_COLUMNS = 3;
   const MAX_WIDGET_HEIGHT = 800;
+  const STATS_BESIDE_NOTES_MIN_WIDTH = 1100;
 
   const DEFAULT_VISIBLE = new Set([
     "clock",
@@ -378,6 +379,19 @@
     );
   }
 
+  /**
+   * Whether bottom-anchored statistics can share their row with quick notes:
+   * notes come directly after them and the page (in unscaled pixels) is wide
+   * enough. A hand-sized statistics card could outgrow notes, so it stacks.
+   */
+  function statsBesideNotes(layout, shownIds, viewWidth) {
+    if (!(viewWidth >= STATS_BESIDE_NOTES_MIN_WIDTH)) return false;
+    if (!statsAnchored(layout, shownIds)) return false;
+    const shown = layout.widgets.filter(widget => shownIds.includes(widget.id));
+    const statsAt = shown.findIndex(widget => widget.id === "stats");
+    return shown[statsAt + 1]?.id === "notes" && !shown[statsAt].height;
+  }
+
   function layoutValid(layout) {
     const widgets =
       layout && Array.isArray(layout.widgets) ? layout.widgets : [];
@@ -492,6 +506,7 @@
     resetLayout,
     visibleWidgets,
     statsAnchored,
+    statsBesideNotes,
     layoutValid,
     compactMetrics,
     newsVisible,

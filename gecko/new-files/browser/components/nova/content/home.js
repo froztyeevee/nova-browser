@@ -598,7 +598,16 @@
     )
       ? "bottom"
       : "none";
+    document.documentElement.toggleAttribute(
+      "data-stats-beside-notes",
+      custom.statsBesideNotes(
+        layout,
+        shownIds,
+        window.innerWidth / (Number(data.ui_scale) || 1)
+      )
+    );
   }
+  window.addEventListener("resize", applyLayout);
 
   function persistLayout() {
     clearTimeout(layoutTimer);

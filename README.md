@@ -28,7 +28,7 @@ You need 64-bit Windows 10 (version 1809 or newer) or Windows 11, and about 1.5 
 2. Compare its SHA-256 fingerprint with the one on that page. In PowerShell, run this in the folder you downloaded it to:
 
    ```powershell
-   Get-FileHash .\NovaSetup-0.2.5-x64.exe -Algorithm SHA256
+   Get-FileHash .\NovaSetup-0.2.6-x64.exe -Algorithm SHA256
    ```
 
 3. Run the installer and choose an edition.
@@ -39,7 +39,7 @@ The beta is self-signed, so Windows may warn that the publisher is not recognize
 
 ## Source code
 
-The source code for the Firefox-based edition (version 0.2.5) is in [`gecko/`](gecko/README.md). The Chrome-based edition has not been added yet.
+The source code for the Firefox-based edition (version 0.2.6) is in [`gecko/`](gecko/README.md). The Chrome-based edition has not been added yet.
 
 ## Help and contact
 

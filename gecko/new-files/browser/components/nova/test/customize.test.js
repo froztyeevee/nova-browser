@@ -464,3 +464,26 @@ test("statistics anchor to the bottom only directly below a full-width search", 
   };
   assert.equal(customize.statsAnchored(narrow, shown), false);
 });
+
+test("statistics share the bottom row with quick notes when there is room", () => {
+  const layout = customize.defaultLayout();
+  const shown = ["clock", "search", "stats", "notes"];
+  // Ultrawide, 1080p and a 1366 px laptop all fit the two side by side.
+  for (const width of [3440, 1920, 1366, 1100]) {
+    assert.equal(customize.statsBesideNotes(layout, shown, width), true, String(width));
+  }
+  // Too narrow (or zoomed in that far): keep them stacked.
+  assert.equal(customize.statsBesideNotes(layout, shown, 1099), false);
+  assert.equal(customize.statsBesideNotes(layout, shown, NaN), false);
+  // Only quick notes directly below statistics share its row.
+  assert.equal(customize.statsBesideNotes(layout, ["search", "stats"], 1920), false);
+  assert.equal(
+    customize.statsBesideNotes(layout, ["search", "stats", "quick_links", "notes"], 1920),
+    false
+  );
+  // Not anchored to the bottom, so the arrangement is left alone.
+  assert.equal(customize.statsBesideNotes(layout, ["stats", "notes"], 1920), false);
+  // A statistics card resized by hand could outgrow quick notes.
+  const tall = customize.resizeWidget(layout, "stats", 3, 400);
+  assert.equal(customize.statsBesideNotes(tall, shown, 1920), false);
+});
