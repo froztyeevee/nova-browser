@@ -6,8 +6,8 @@ Nova is in beta. Security fixes are made for the newest release only.
 
 | Version | Supported |
 |---|---|
-| 0.2.4 | Yes |
-| 0.2.3 and older | No. Install the [current version](https://nova.carlss0n.com/downloads.html). |
+| 0.2.5 | Yes |
+| 0.2.4 and older | No. Install the [current version](https://nova.carlss0n.com/downloads.html). |
 
 ## Report a vulnerability
 
