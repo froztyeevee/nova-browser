@@ -442,3 +442,25 @@ test("default layout detection distinguishes the built-in arrangement from a cus
   moved.widgets[1].span = 1;
   assert.equal(customize.isDefaultLayout(moved), false);
 });
+
+test("statistics anchor to the bottom only directly below a full-width search", () => {
+  const all = customize.defaultLayout();
+  const shown = all.widgets.map((widget) => widget.id);
+  assert.equal(customize.statsAnchored(all, shown), true);
+  // Hidden or empty widgets do not separate the pair, visible ones do.
+  const moved = customize.normalizeLayout(all);
+  const order = ["clock", "search", "quick_links", "stats"];
+  moved.widgets.sort((a, b) => (order.indexOf(a.id) + 1 || 99) - (order.indexOf(b.id) + 1 || 99));
+  assert.equal(customize.statsAnchored(moved, ["clock", "search", "stats"]), true);
+  assert.equal(customize.statsAnchored(moved, order), false);
+  // Statistics above search, or not shown, keep their own position.
+  const above = { ...all, widgets: [...all.widgets].reverse() };
+  assert.equal(customize.statsAnchored(above, ["search", "stats"]), false);
+  assert.equal(customize.statsAnchored(all, ["clock", "search"]), false);
+  // Side-by-side widgets need the grid, so that arrangement is left alone.
+  const narrow = {
+    ...all,
+    widgets: all.widgets.map((widget) => (widget.id === "clock" ? { ...widget, span: 1 } : widget)),
+  };
+  assert.equal(customize.statsAnchored(narrow, shown), false);
+});

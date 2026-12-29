@@ -364,6 +364,20 @@
       .map(widget => widget.id);
   }
 
+  /**
+   * Whether statistics can sit at the bottom of the window: directly below
+   * search among the widgets on screen, with every widget full width.
+   */
+  function statsAnchored(layout, shownIds) {
+    const shown = layout.widgets.filter(widget => shownIds.includes(widget.id));
+    const searchAt = shown.findIndex(widget => widget.id === "search");
+    return (
+      searchAt >= 0 &&
+      shown[searchAt + 1]?.id === "stats" &&
+      shown.every(widget => widget.span === LAYOUT_COLUMNS)
+    );
+  }
+
   function layoutValid(layout) {
     const widgets =
       layout && Array.isArray(layout.widgets) ? layout.widgets : [];
@@ -477,6 +491,7 @@
     setWidgetVisible,
     resetLayout,
     visibleWidgets,
+    statsAnchored,
     layoutValid,
     compactMetrics,
     newsVisible,

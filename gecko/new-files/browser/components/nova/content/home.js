@@ -589,6 +589,15 @@
       searchAt >= 0 && statsAt >= 0 && Math.abs(searchAt - statsAt) === 1
         ? "adjacent"
         : "separated";
+    const shownIds = widgets
+      .filter(widget => widget.visible && widgetHasContent(widget.id))
+      .map(widget => widget.id);
+    document.documentElement.dataset.statsAnchor = custom.statsAnchored(
+      layout,
+      shownIds
+    )
+      ? "bottom"
+      : "none";
   }
 
   function persistLayout() {

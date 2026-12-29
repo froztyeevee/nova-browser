@@ -407,14 +407,15 @@ body.custom-bg .aurora {
   /* Anchor to the viewport's lower-left rather than the centered reading
      column. Zero on narrow screens (the negative term is clamped by the
      smaller min() value there). */
-  margin-left: calc((min(960px, 100vw - 40px) - 100vw) / 2 + 20px);
+  --view-width: calc(100vw / var(--ui-scale, 1));
+  margin-left: calc((min(960px, var(--view-width) - 40px) - var(--view-width)) / 2 + 20px);
 }
 
 /* Default Nova Home arrangement: the branding/clock stay at the top, the
    search sits low in the content area, and the statistics card is anchored
    bottom-left. A user-customized layout keeps its own positions. */
 :root[data-search-stats="adjacent"] .search {
-  margin-top: clamp(64px, 28vh, 340px);
+  margin-top: clamp(64px, calc(28vh / var(--ui-scale, 1)), 340px);
 }
 :root[data-search-stats="adjacent"] .stats-widget {
   margin-top: clamp(24px, 25vh, 220px);
@@ -445,6 +446,22 @@ body.custom-bg .aurora {
   .stats-widget {
     margin-left: 0;
   }
+}
+/* Statistics directly below search: the page fills the window and the free
+   space goes above the statistics card, so it stays in the lower-left corner
+   at any window height. Taller content simply scrolls. */
+:root[data-stats-anchor="bottom"] .home {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh / var(--ui-scale, 1));
+}
+:root[data-stats-anchor="bottom"] .search,
+:root[data-stats-anchor="bottom"] .import-onboarding {
+  align-self: center;
+}
+:root[data-stats-anchor="bottom"] .stats-widget {
+  align-self: flex-start;
+  margin-top: auto;
 }
 .stats-head {
   display: flex;
