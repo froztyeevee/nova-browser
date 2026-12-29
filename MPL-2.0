@@ -1,0 +1,13 @@
+This source code is governed by the MPL 2.0 license that can be found at:
+    https://www.mozilla.org/en-US/MPL/2.0/
+
+MPL 2.0 Summary (not a substitute for the full license):
+  - You may use, modify and distribute this software, including in proprietary
+    works, provided you comply with the license.
+  - Files you modify must remain available under MPL 2.0.
+  - No trademark rights to the Nova Browser name or logos are granted.
+
+Third-party crates are distributed under their own licenses, which are listed
+in Cargo.lock / cargo metadata and in each crate's registry entry.
+
+Full license text: https://www.mozilla.org/en-US/MPL/2.0/
